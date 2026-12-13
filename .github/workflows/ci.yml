@@ -17,7 +17,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest --cov=kubeinspector --cov-report=term-missing --cov-report=xml
       - name: Dependency audit
-        run: uv export --frozen --no-hashes --extra all --format requirements-txt > /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
+        run: uv export --frozen --no-hashes --no-emit-project --extra all --format requirements-txt > /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
 
   helm:
     runs-on: ubuntu-latest
