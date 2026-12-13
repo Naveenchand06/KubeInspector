@@ -21,7 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # LLM providers are opt-in so a Gemini-only install doesn't pull every vendor SDK.
-anthropic = ["anthropic>=0.69,<1"]
+anthropic = ["anthropic>=0.69,<3"]
 openai = ["openai>=1.99,<4"]                      # OpenAI *and* any OpenAI-compatible endpoint (vLLM, Ollama...)
 otlp = ["opentelemetry-exporter-otlp-proto-http>=1.39,<=1.45.2"]
 all = ["kubeinspector[anthropic,openai,otlp]"]
