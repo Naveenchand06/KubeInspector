@@ -1,0 +1,8 @@
+id: selector-mismatch
+description: Service selector app=web-frontend matches no pods (pods are app=web); no endpoints.
+namespace: eval-selector
+prompt: The web Service in eval-selector has no endpoints. Why?
+wait_for: {selector: app=web, ready: true}
+failure_category: service_routing
+must_mention: [web]
+root_cause_keywords: [[selector, label], [web-frontend]]

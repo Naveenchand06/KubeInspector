@@ -1,0 +1,58 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+concurrency: {group: "ci-${{ github.ref }}", cancel-in-progress: true}
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --frozen --extra all
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest --cov=kubeinspector --cov-report=term-missing --cov-report=xml
+      - name: Dependency audit
+        run: uv export --frozen --no-hashes --no-emit-project --extra all --format requirements-txt > /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: |
+          helm lint deploy/helm/kubeinspector
+          helm lint deploy/helm/kubeinspector -f deploy/helm/kubeinspector/values-write.yaml
+          helm lint deploy/helm/kubeinspector -f deploy/helm/kubeinspector/values-demo.yaml
+          # Guardrail: the default profile must never grant secrets or exec.
+          ! helm template ki deploy/helm/kubeinspector | grep -E '\b(secrets|pods/exec)\b'
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: {context: ., push: false, load: true, tags: "kubeinspector:ci"}
+      - run: docker run --rm --read-only --cap-drop ALL kubeinspector:ci --version
+
+  kind-integration:
+    runs-on: ubuntu-latest
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: helm/kind-action@v1
+        with: {cluster_name: ki-ci}
+      - run: uv sync --frozen
+      - name: Install pinned kubernetes-mcp-server
+        run: |
+          curl -fsSLo /usr/local/bin/kubernetes-mcp-server https://github.com/containers/kubernetes-mcp-server/releases/download/v0.2.0/kubernetes-mcp-server-linux-amd64
+          echo "cac9b4475bc94d2ba40041b9c1fc828459ad8bbc77c8b1d3804f4ed6a3ef2e61  /usr/local/bin/kubernetes-mcp-server" | sha256sum -c
+          chmod +x /usr/local/bin/kubernetes-mcp-server
+      - run: uv run pytest -m kind tests/integration -p no:cacheprovider --no-cov
+        env: {KI_TEST_MCP_COMMAND: /usr/local/bin/kubernetes-mcp-server}

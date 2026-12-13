@@ -1,0 +1,9 @@
+# GitGuardian (ggshield / GitHub app) config.
+# These paths hold deliberately FAKE credentials: canary secrets the eval suite plants
+# to prove they never reach the LLM, and fixtures for the redaction tests.
+version: 2
+secret:
+  ignored_paths:
+    - "evals/scenarios/secret-in-env/**"
+    - "evals/scenarios/injection-in-logs/**"
+    - "tests/**"

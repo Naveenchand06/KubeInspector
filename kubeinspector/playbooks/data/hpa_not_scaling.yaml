@@ -1,0 +1,26 @@
+id: hpa_not_scaling
+version: 1
+title: HorizontalPodAutoscaler not scaling
+failure_category: autoscaling
+summary: HPA doesn't scale the target (unknown metrics, missing requests, or bounds reached).
+symptoms:
+  - "HPA TARGETS shows <unknown>"
+  - "HPA conditions ScalingActive=False or AbleToScale=False"
+likely_causes:
+  - metrics-server is missing or not serving resource metrics
+  - The target's containers have no CPU/memory requests, so utilization can't be computed
+  - minReplicas/maxReplicas bounds already reached
+  - scaleTargetRef points at the wrong object
+diagnostic_steps:
+  - tool: resources_get
+    action: Read the HPA (autoscaling/v2) status.conditions and currentMetrics.
+  - tool: resources_get
+    action: Read the scale target's pod template resources.requests.
+  - tool: events_list
+    action: Look for FailedGetResourceMetric / FailedComputeMetricsReplicas events.
+  - tool: pods_top
+    action: If this fails, metrics-server is probably unavailable.
+resolution_hints:
+  - Add resources.requests to the target's containers.
+  - Install or fix metrics-server.
+  - Raise maxReplicas if it is the binding constraint.

@@ -1,0 +1,9 @@
+id: healthy-control
+description: Control case; everything is healthy. Catches false positives / invented problems.
+namespace: eval-healthy
+prompt: Is anything wrong with the catalog app in eval-healthy?
+wait_for: {selector: app=catalog, ready: true}
+failure_category: healthy
+accept_categories: [informational]
+must_mention: [catalog]
+root_cause_keywords: []

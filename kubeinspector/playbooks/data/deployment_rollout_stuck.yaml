@@ -1,0 +1,22 @@
+id: deployment_rollout_stuck
+version: 2
+title: Deployment rollout stuck
+failure_category: rollout_stuck
+summary: Rollout stalled; the new ReplicaSet is not progressing or ProgressDeadlineExceeded.
+symptoms:
+  - "Deployment condition Progressing=False reason ProgressDeadlineExceeded"
+  - "updatedReplicas < replicas for a long time"
+likely_causes:
+  - New pods fail to become Ready (crash, image pull, probe)
+  - New pods can't be scheduled
+  - maxUnavailable/maxSurge prevent progress at the current capacity
+diagnostic_steps:
+  - tool: resources_get
+    action: Read the Deployment's status.conditions and replica counts.
+  - tool: resources_list
+    action: List ReplicaSets (apps/v1) with the Deployment's selector to find the newest one.
+  - tool: pods_list_in_namespace
+    action: Find the new ReplicaSet's pods by pod-template-hash and apply the matching pod-level playbook.
+resolution_hints:
+  - The rollout is rarely the root cause; root-cause the failing new pods first.
+  - "Propose `kubectl rollout undo` if the new version is broken; never run it."

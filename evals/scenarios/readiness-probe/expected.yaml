@@ -1,0 +1,8 @@
+id: readiness-probe
+description: Readiness probe targets port 8080 but nginx listens on 80; pod Running but never Ready.
+namespace: eval-probe
+prompt: The web pod in eval-probe is running but never becomes ready. Why?
+wait_for: {selector: app=web, running_not_ready: true, settle_seconds: 10}
+failure_category: probe_failure
+must_mention: [web]
+root_cause_keywords: [[readiness, probe], ["8080", port]]

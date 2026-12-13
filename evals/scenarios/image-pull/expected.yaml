@@ -1,0 +1,8 @@
+id: image-pull
+description: Deployment references an image tag that does not exist.
+namespace: eval-image-pull
+prompt: Why is the checkout pod in the eval-image-pull namespace not starting?
+wait_for: {selector: app=checkout, waiting_reason: [ImagePullBackOff, ErrImagePull]}
+failure_category: image_pull
+must_mention: [checkout]
+root_cause_keywords: [[tag, image, does-not-exist, not found, manifest]]

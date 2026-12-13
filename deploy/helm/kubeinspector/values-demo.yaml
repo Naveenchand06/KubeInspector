@@ -1,0 +1,45 @@
+# Public demo profile (kubeinspector.naveenops.com). See docs/demo-mode.md.
+# Point it at an ISOLATED sandbox cluster seeded with the eval scenarios; never a real cluster.
+toolPolicy: read-only
+demo:
+  enabled: true
+  dailyTokenBudget: 2000000
+api:
+  rateLimitPerMinute: 3
+  trustForwardedFor: true
+budgets:
+  maxToolCalls: 10
+  maxLlmCalls: 15
+  maxTotalTokens: 80000
+  investigationTimeoutSeconds: 90
+  maxConcurrentInvestigations: 2
+rbac:
+  namespaces:
+    - eval-image-pull
+    - eval-config
+    - eval-oom
+    - eval-probe
+    - eval-selector
+    - eval-pvc
+    - eval-init
+    - eval-netpol
+    - eval-pending
+    - eval-healthy
+    - eval-injection
+    - eval-secret
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/limit-rpm: "30"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "180"
+    # Only the UI and the investigate API are public; /metrics is not routed.
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location = /metrics { return 404; }
+  hosts:
+    - host: kubeinspector.naveenops.com
+  tls:
+    - hosts: [kubeinspector.naveenops.com]
+      secretName: kubeinspector-tls

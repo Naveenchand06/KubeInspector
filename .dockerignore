@@ -1,13 +1,7 @@
-__pycache__
-*.pyc
-*.pyo
-.git
-.env
-.venv
-venv
-.pytest_cache
-.ruff_cache
-.mypy_cache
-*.egg-info
-dist
-build
+# Allow-list style: the image only needs these.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!kubeinspector/
+kubeinspector/**/__pycache__

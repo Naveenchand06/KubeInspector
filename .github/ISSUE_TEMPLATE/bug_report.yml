@@ -1,0 +1,26 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes: {value: "**Security issue?** Don't file it here; see SECURITY.md."}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: Include the question you asked and the diagnosis you got.}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What you expected}
+  - type: textarea
+    id: config
+    attributes: {label: "`kubeinspector config` output", render: json}
+  - type: input
+    id: version
+    attributes: {label: "Version (`kubeinspector --version`), Kubernetes version, LLM provider/model"}
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Data hygiene
+      options:
+        - label: I removed secrets, tokens and private hostnames from everything above
+          required: true

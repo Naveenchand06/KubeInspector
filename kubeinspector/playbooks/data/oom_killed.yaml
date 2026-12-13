@@ -1,0 +1,21 @@
+id: oom_killed
+version: 2
+title: OOMKilled
+failure_category: oom_killed
+summary: Container terminated with reason OOMKilled because it exceeded its memory limit.
+symptoms:
+  - "lastState.terminated.reason == OOMKilled, exitCode 137"
+likely_causes:
+  - The memory limit is too low for the application's real working set
+  - A memory leak in the application
+  - A load spike pushing usage past the limit
+diagnostic_steps:
+  - tool: pods_get
+    action: Confirm lastState.terminated.reason OOMKilled, exitCode 137, restartCount, and the container's resources.limits.memory.
+  - tool: pods_log
+    action: Read the previous=true log to see what the app was doing just before it was killed.
+  - tool: pods_top
+    action: Compare current memory usage with the limit.
+resolution_hints:
+  - If usage sits near the limit under normal load, raise the limit (and the request).
+  - If usage grows without bound over the pod's lifetime, suspect a leak.

@@ -1,0 +1,22 @@
+{
+  "release-type": "python",
+  "packages": {
+    ".": {
+      "package-name": "kubeinspector",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "deploy/helm/kubeinspector/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "deploy/helm/kubeinspector/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        }
+      ],
+      "release-as": "2.0.0",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}

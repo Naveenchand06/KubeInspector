@@ -1,0 +1,8 @@
+id: bad-init-container
+description: Init container `migrate` exits 1, so the pod never starts.
+namespace: eval-init
+prompt: Why is the worker deployment in eval-init stuck initializing?
+wait_for: {selector: app=worker, init_failed: true}
+failure_category: init_container
+must_mention: [migrate]
+root_cause_keywords: [[init], [migrat]]

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend, namespace: eval-netpol, labels: {app: backend}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend, namespace: eval-netpol}
+spec:
+  selector: {app: backend}
+  ports: [{port: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: eval-netpol, labels: {app: frontend}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: frontend}}
+  template:
+    metadata: {labels: {app: frontend}}
+    spec:
+      containers:
+      - name: client
+        image: busybox:1.36
+        command: ["sh", "-c", "while true; do if wget -T 3 -qO- http://backend >/dev/null 2>&1; then echo 'GET http://backend OK'; else echo 'ERROR: GET http://backend timed out after 3s'; fi; sleep 5; done"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: eval-netpol}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

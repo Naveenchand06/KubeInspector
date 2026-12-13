@@ -1,0 +1,17 @@
+KubeInspector {{ .Chart.AppVersion }} installed in namespace {{ .Release.Namespace }}.
+
+Tool policy: {{ upper .Values.toolPolicy }}
+{{- if eq .Values.toolPolicy "read-write" }}
+  !!! WRITE MODE: write tools are visible to the agent. Every write requires human
+  !!! approval and is never executed automatically. Review docs/adr/0002.
+{{- end }}
+RBAC: {{ if empty .Values.rbac.namespaces }}cluster-wide read-only{{ else }}read-only in {{ join ", " .Values.rbac.namespaces }}{{ end }} (no Secrets, no exec)
+{{- if not .Values.api.authSecret }}
+
+WARNING: api.authSecret is not set, so the API is unauthenticated. Keep the Service
+private (port-forward) or set an auth token before exposing it.
+{{- end }}
+
+Open the UI:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "kubeinspector.fullname" . }} 8080:{{ .Values.service.port }}
+  open http://localhost:8080

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: kubeinspector
+description: Secure, read-only-by-default Kubernetes diagnosis agent
+type: application
+version: 2.0.0-dev.0
+appVersion: "2.0.0.dev0"
+home: https://github.com/Naveenchand06/KubeInspector
+sources: [https://github.com/Naveenchand06/KubeInspector]
+keywords: [kubernetes, troubleshooting, ai-agent, mcp, security]
+maintainers:
+  - name: Naveenchand06
+annotations:
+  artifacthub.io/license: Apache-2.0

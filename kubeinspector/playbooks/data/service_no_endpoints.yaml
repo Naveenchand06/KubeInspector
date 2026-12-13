@@ -1,0 +1,23 @@
+id: service_no_endpoints
+version: 2
+title: Service has no endpoints
+failure_category: service_routing
+summary: Service exists but traffic does not reach the intended pods (no endpoints, or wrong port).
+symptoms:
+  - "EndpointSlice for the Service has no ready addresses"
+  - "clients get connection refused / timeouts to the Service"
+likely_causes:
+  - The Service selector matches no pod labels
+  - Matching pods exist but are not Ready
+  - targetPort does not match the container's listening port
+diagnostic_steps:
+  - tool: resources_get
+    action: Read the Service's spec.selector and ports[].targetPort.
+  - tool: resources_list
+    action: List EndpointSlices (apiVersion discovery.k8s.io/v1, kind EndpointSlice) with labelSelector kubernetes.io/service-name=<svc>.
+  - tool: pods_list_in_namespace
+    action: List pods with labelSelector equal to the Service selector. Zero results means a selector mismatch; compare with the real pod labels.
+resolution_hints:
+  - "Selector mismatch: fix the Service selector or the pod template labels so they agree."
+  - "Pods not Ready: the probe is the real root cause (see probe_failures)."
+  - "Port mismatch: fix targetPort or containerPort."

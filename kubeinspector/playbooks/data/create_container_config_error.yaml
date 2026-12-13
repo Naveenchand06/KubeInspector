@@ -1,0 +1,23 @@
+id: create_container_config_error
+version: 1
+title: CreateContainerConfigError (missing ConfigMap / Secret reference)
+failure_category: config_error
+summary: The kubelet cannot build the container config, usually because a referenced ConfigMap/Secret or key is missing.
+symptoms:
+  - "waiting.reason == CreateContainerConfigError"
+  - >-
+    event message like: configmap "x" not found, or couldn't find key y in ConfigMap
+likely_causes:
+  - "env[].valueFrom.configMapKeyRef / secretKeyRef points at a ConfigMap/Secret that does not exist"
+  - The referenced object exists but the key does not
+  - envFrom references a missing object without optional=true
+diagnostic_steps:
+  - tool: pods_get
+    action: Read waiting.message; it names the missing object and key.
+  - tool: resources_get
+    action: Get the referenced ConfigMap (apiVersion v1, kind ConfigMap) and list its keys. For a Secret, do NOT read it; check the reference name and report it.
+  - tool: events_list
+    action: Confirm with the pod's Warning events.
+resolution_hints:
+  - Create the missing ConfigMap/key, or fix the key name in the pod template.
+  - Mark the reference optional only if the app really tolerates a missing value.

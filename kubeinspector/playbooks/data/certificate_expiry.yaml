@@ -1,0 +1,24 @@
+id: certificate_expiry
+version: 1
+title: TLS certificate expired or invalid
+failure_category: certificate
+summary: TLS handshakes fail because a certificate is expired, not yet valid, or doesn't match the hostname.
+symptoms:
+  - "logs with 'x509: certificate has expired or is not yet valid' or 'certificate signed by unknown authority'"
+  - "cert-manager Certificate with Ready=False"
+likely_causes:
+  - The serving certificate expired and wasn't renewed
+  - cert-manager can't complete issuance (issuer misconfigured, ACME challenge failing)
+  - Wrong CA bundle on the client side, or hostname mismatch
+diagnostic_steps:
+  - tool: pods_log
+    action: Find the exact x509 error and which endpoint it refers to.
+  - tool: resources_list
+    action: If cert-manager is installed, list Certificates (cert-manager.io/v1) and check Ready conditions and notAfter.
+  - tool: resources_get
+    action: Read the Certificate/CertificateRequest/Order status messages for the issuance failure.
+  - tool: events_list
+    action: Check events on the Certificate and Ingress.
+resolution_hints:
+  - Fix the issuer or challenge, then let cert-manager renew it.
+  - TLS Secret contents are never read; reason from Certificate status and logs.

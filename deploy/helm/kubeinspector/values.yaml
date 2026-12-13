@@ -1,0 +1,129 @@
+# Default profile: READ-ONLY. See values-write.yaml (opt-in) and values-demo.yaml.
+
+image:
+  repository: ghcr.io/naveenchand06/kubeinspector
+  # Prefer pinning a digest in production: digest: sha256:...
+  tag: ""          # defaults to .Chart.AppVersion
+  digest: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# read-only (default) | read-write. read-write ALSO requires rbac.write=true and
+# still requires human approval for every write (never auto-executed).
+toolPolicy: read-only
+
+llm:
+  provider: gemini            # gemini | anthropic | openai | openai-compatible
+  model: ""                   # empty = provider default (required for openai*)
+  baseUrl: ""                 # openai-compatible endpoint, e.g. http://vllm.ai.svc:8000/v1
+  # Existing Secret holding provider keys, mounted as env vars. Keys are optional;
+  # use whichever your provider needs: GOOGLE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, LLM_API_KEY
+  existingSecret: ""
+
+api:
+  # Existing Secret with key API_AUTH_TOKEN; when set, /api/* and /metrics require
+  # "Authorization: Bearer <token>". Strongly recommended for anything but localhost.
+  authSecret: ""
+  rateLimitPerMinute: 10
+  corsAllowedOrigins: []
+  trustForwardedFor: false    # true only behind a trusted ingress/proxy
+
+budgets:
+  maxToolCalls: 15
+  maxLlmCalls: 25
+  maxTotalTokens: 200000
+  investigationTimeoutSeconds: 120
+  mcpToolTimeoutSeconds: 20
+  maxConcurrentInvestigations: 4
+
+demo:
+  enabled: false
+  dailyTokenBudget: 2000000
+
+observability:
+  logFormat: json
+  logLevel: INFO
+  metrics: true
+  otel:
+    enabled: false
+    endpoint: ""              # e.g. http://otel-collector.observability:4318
+
+extraEnv: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  # The agent only needs the API via its own token; nothing else.
+  automountServiceAccountToken: true
+
+rbac:
+  create: true
+  # Empty = cluster-wide read (ClusterRole). Non-empty = Role/RoleBinding only in
+  # these namespaces (least privilege; node-level tools then return 403).
+  namespaces: []
+  # Opt-in: verbs for the write tools (scale/patch deployments, pods/exec).
+  write: false
+  # Extra read access for cert-manager CRDs (certificate_expiry playbook).
+  certManager: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  privileged: false
+  capabilities:
+    drop: [ALL]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []          # - host: kubeinspector.example.com
+  tls: []
+
+networkPolicy:
+  enabled: true
+  # Who may reach the UI/API. Default: pods in the ingress controller namespace.
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+  # Kubernetes API server endpoint(s). Find with: kubectl get endpoints kubernetes -n default
+  apiServer:
+    cidrs: []          # e.g. ["172.18.0.2/32"]; empty = any destination on the ports below
+    ports: [443, 6443]
+  # LLM provider egress. Provider IPs change; restrict with an egress proxy/FQDN
+  # policy (Cilium/Calico) if you can. A self-hosted model can be pinned to its CIDR.
+  llmEgress:
+    cidrs: ["0.0.0.0/0"]
+    ports: [443]
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

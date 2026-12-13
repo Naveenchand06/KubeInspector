@@ -1,13 +1,39 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
-.env
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
+dist/
+build/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-*.egg-info/
-dist/
-build/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets & cluster credentials: never commit
+.env
+.env.*
+!.env.example
+*.kubeconfig
+kubeconfig*
+!deploy/**/kubeconfig*.md
+
+# Eval artefacts (only the published summaries are committed)
+evals/results/*.json
+!evals/results/heuristic-baseline.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local tooling
 .claude/
+
+# Personal notes (not part of the project)
+WORKING.md
+dummy.env
