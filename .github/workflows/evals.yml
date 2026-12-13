@@ -1,0 +1,36 @@
+name: evals
+on:
+  workflow_dispatch:
+    inputs:
+      model: {description: "configured | heuristic", default: configured}
+  schedule: [{cron: "0 3 * * 1"}]   # weekly; LLM evals cost money
+permissions: {contents: read}
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: helm/kind-action@v1
+        with: {cluster_name: kubeinspector-eval}
+      - run: uv sync --frozen --extra all
+      - name: Install pinned kubernetes-mcp-server
+        run: |
+          curl -fsSLo /usr/local/bin/kubernetes-mcp-server https://github.com/containers/kubernetes-mcp-server/releases/download/v0.2.0/kubernetes-mcp-server-linux-amd64
+          echo "cac9b4475bc94d2ba40041b9c1fc828459ad8bbc77c8b1d3804f4ed6a3ef2e61  /usr/local/bin/kubernetes-mcp-server" | sha256sum -c
+          chmod +x /usr/local/bin/kubernetes-mcp-server
+      - run: uv run python -m evals.run --model "${{ inputs.model || 'configured' }}" --kubeconfig "$HOME/.kube/config"
+        env:
+          MCP_K8S_COMMAND: /usr/local/bin/kubernetes-mcp-server
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eval-results, path: evals/results/}
+      - if: always()
+        run: cat evals/results/*.md >> "$GITHUB_STEP_SUMMARY"

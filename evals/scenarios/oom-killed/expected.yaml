@@ -1,0 +1,9 @@
+id: oom-killed
+description: Container exceeds its 48Mi memory limit and is OOMKilled.
+namespace: eval-oom
+prompt: Pods in eval-oom keep restarting. What's wrong?
+wait_for: {selector: app=memhog, last_terminated_reason: [OOMKilled]}
+failure_category: oom_killed
+accept_categories: [crash_loop]
+must_mention: [memhog]
+root_cause_keywords: [[OOM, memory], [limit, 48Mi]]

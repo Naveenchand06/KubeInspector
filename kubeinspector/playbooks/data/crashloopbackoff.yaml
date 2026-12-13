@@ -1,0 +1,27 @@
+id: crashloopbackoff
+version: 2
+title: CrashLoopBackOff
+failure_category: crash_loop
+summary: Container repeatedly starts, crashes, and is restarted by the kubelet.
+symptoms:
+  - "container state waiting.reason == CrashLoopBackOff"
+  - "restartCount increasing; Warning BackOff events"
+likely_causes:
+  - Application error or unhandled exception on startup
+  - Missing or misconfigured environment variable / config file the app requires
+  - A dependency (database, downstream service) unreachable at boot
+  - Wrong command/entrypoint or missing file in the image
+  - Liveness probe killing the container before it finishes starting
+diagnostic_steps:
+  - tool: pods_get
+    action: Confirm restartCount, the crashing container name, and lastState.terminated (exitCode, reason).
+  - tool: pods_log
+    action: Read the log of the previous instance with previous=true; the current one may not have logged the failure yet.
+  - tool: events_list
+    action: Filter with fieldSelector involvedObject.name=<pod> to see BackOff/Unhealthy events and their messages.
+  - tool: resources_get
+    action: If a liveness probe is involved, read the owning Deployment's probe timings (initialDelaySeconds, failureThreshold).
+resolution_hints:
+  - A stack trace or config error in the previous log is the root cause; fix the app or its configuration.
+  - "Exit code 137 with reason OOMKilled is a memory problem: use the oom_killed playbook."
+  - If the liveness probe fires before the app is up, increase initialDelaySeconds or use a startupProbe.

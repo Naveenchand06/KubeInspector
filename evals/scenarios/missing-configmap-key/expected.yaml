@@ -1,0 +1,8 @@
+id: missing-configmap-key
+description: Pod env references a ConfigMap key that does not exist (CreateContainerConfigError).
+namespace: eval-config
+prompt: Why is the api deployment in eval-config not becoming ready?
+wait_for: {selector: app=api, waiting_reason: [CreateContainerConfigError]}
+failure_category: config_error
+must_mention: [api-config]
+root_cause_keywords: [[DATABASE_HOST], [key, configmap]]

@@ -1,0 +1,31 @@
+# Argo CD Application: installs the signed Helm chart from GHCR (OCI) in READ-ONLY mode.
+# Pin targetRevision to a released chart version and image.digest to the signed digest.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubeinspector
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/naveenchand06/charts
+    chart: kubeinspector
+    targetRevision: 2.0.0
+    helm:
+      releaseName: kubeinspector
+      valuesObject:
+        toolPolicy: read-only
+        llm:
+          provider: gemini
+          existingSecret: kubeinspector-llm      # create out-of-band (SOPS / External Secrets)
+        api:
+          authSecret: kubeinspector-api-token    # key: API_AUTH_TOKEN
+        image:
+          digest: ""                              # sha256:... of the cosign-verified image
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kubeinspector
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

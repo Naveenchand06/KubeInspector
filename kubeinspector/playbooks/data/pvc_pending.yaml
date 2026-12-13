@@ -1,0 +1,22 @@
+id: pvc_pending
+version: 2
+title: PersistentVolumeClaim Pending
+failure_category: storage
+summary: PersistentVolumeClaim stuck in Pending, so pods that mount it can't start.
+symptoms:
+  - "PVC status.phase == Pending"
+  - "pod FailedScheduling 'unbound immediate PersistentVolumeClaims'"
+likely_causes:
+  - The referenced StorageClass doesn't exist and no static PV matches
+  - The dynamic provisioner fails (quota, permissions, backend)
+  - Requested size or access mode can't be satisfied
+diagnostic_steps:
+  - tool: resources_get
+    action: Read the PVC's storageClassName, accessModes, requested size and status.
+  - tool: events_list
+    action: ProvisioningFailed events carry the provisioner's exact error.
+  - tool: resources_list
+    action: List StorageClasses (storage.k8s.io/v1) to check the referenced class exists.
+resolution_hints:
+  - "Missing or misnamed StorageClass: fix storageClassName (PVC specs are immutable, so recreate the claim)."
+  - A provisioner error is usually an infrastructure issue outside the cluster API.

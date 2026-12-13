@@ -1,0 +1,8 @@
+id: pending-insufficient-cpu
+description: Pod requests 500 CPUs; no node can fit it (FailedScheduling, Insufficient cpu).
+namespace: eval-pending
+prompt: Why is the analytics pod in eval-pending not running?
+wait_for: {selector: app=analytics, phase: Pending, settle_seconds: 5}
+failure_category: scheduling
+must_mention: [analytics]
+root_cause_keywords: [[cpu], [insufficient, request, "500"]]

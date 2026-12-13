@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubeinspector.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "kubeinspector.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{- include "kubeinspector.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kubeinspector.selectorLabels" . | nindent 8 }}
+        kubeinspector.io/tool-policy: {{ .Values.toolPolicy }}
+      {{- with .Values.podAnnotations }}
+      annotations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "kubeinspector.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: kubeinspector
+          image: {{ include "kubeinspector.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["serve", "--host", "0.0.0.0", "--port", "{{ .Values.service.port }}"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          env:
+            - {name: TOOL_POLICY, value: {{ .Values.toolPolicy | quote }}}
+            - {name: LLM_PROVIDER, value: {{ .Values.llm.provider | quote }}}
+            {{- with .Values.llm.model }}
+            - {name: LLM_MODEL, value: {{ . | quote }}}
+            {{- end }}
+            {{- with .Values.llm.baseUrl }}
+            - {name: LLM_BASE_URL, value: {{ . | quote }}}
+            {{- end }}
+            - {name: RATE_LIMIT_PER_MINUTE, value: {{ .Values.api.rateLimitPerMinute | int64 | quote }}}
+            - {name: TRUST_FORWARDED_FOR, value: {{ .Values.api.trustForwardedFor | quote }}}
+            {{- with .Values.api.corsAllowedOrigins }}
+            - {name: CORS_ALLOWED_ORIGINS, value: {{ join "," . | quote }}}
+            {{- end }}
+            - {name: MAX_TOOL_CALLS, value: {{ .Values.budgets.maxToolCalls | int64 | quote }}}
+            - {name: MAX_LLM_CALLS, value: {{ .Values.budgets.maxLlmCalls | int64 | quote }}}
+            - {name: MAX_TOTAL_TOKENS, value: {{ .Values.budgets.maxTotalTokens | int64 | quote }}}
+            - {name: INVESTIGATION_TIMEOUT_SECONDS, value: {{ .Values.budgets.investigationTimeoutSeconds | int64 | quote }}}
+            - {name: MCP_TOOL_TIMEOUT_SECONDS, value: {{ .Values.budgets.mcpToolTimeoutSeconds | int64 | quote }}}
+            - {name: MAX_CONCURRENT_INVESTIGATIONS, value: {{ .Values.budgets.maxConcurrentInvestigations | int64 | quote }}}
+            - {name: DEMO_MODE, value: {{ .Values.demo.enabled | quote }}}
+            - {name: DEMO_DAILY_TOKEN_BUDGET, value: {{ .Values.demo.dailyTokenBudget | int64 | quote }}}
+            - {name: LOG_FORMAT, value: {{ .Values.observability.logFormat | quote }}}
+            - {name: LOG_LEVEL, value: {{ .Values.observability.logLevel | quote }}}
+            - {name: METRICS_ENABLED, value: {{ .Values.observability.metrics | quote }}}
+            - {name: OTEL_ENABLED, value: {{ .Values.observability.otel.enabled | quote }}}
+            {{- with .Values.observability.otel.endpoint }}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ . | quote }}}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- if or .Values.llm.existingSecret .Values.api.authSecret }}
+          envFrom:
+            {{- with .Values.llm.existingSecret }}
+            - secretRef: {name: {{ . }}}
+            {{- end }}
+            {{- with .Values.api.authSecret }}
+            - secretRef: {name: {{ . }}}
+            {{- end }}
+          {{- end }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            # readOnlyRootFilesystem: the generated MCP config is written here.
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}

@@ -1,0 +1,22 @@
+id: init_container_failure
+version: 1
+title: Init container failing
+failure_category: init_container
+summary: Pod stuck in Init:Error / Init:CrashLoopBackOff because an init container fails.
+symptoms:
+  - "pod STATUS Init:Error, Init:CrashLoopBackOff or Init:0/1 for a long time"
+  - "initContainerStatuses[].state.terminated.exitCode != 0"
+likely_causes:
+  - The init script fails (wrong command, missing tool in the image)
+  - It waits for a dependency (DNS name, Service, database) that never appears
+  - Permissions problem writing to a shared volume
+diagnostic_steps:
+  - tool: pods_get
+    action: Read initContainerStatuses (name, exitCode, reason, restartCount) and the init container's command.
+  - tool: pods_log
+    action: Read the init container's log with container=<init-container-name> (previous=true if it restarted).
+  - tool: events_list
+    action: Check the pod's events for BackOff on the init container.
+resolution_hints:
+  - Fix the failing init command, or the dependency it waits for.
+  - An init container that loops forever waiting for a Service often points to a Service/DNS problem; check that next.

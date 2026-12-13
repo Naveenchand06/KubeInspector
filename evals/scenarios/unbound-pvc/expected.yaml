@@ -1,0 +1,9 @@
+id: unbound-pvc
+description: PVC references a StorageClass that does not exist; pod stays Pending.
+namespace: eval-pvc
+prompt: Why is the db pod in eval-pvc stuck in Pending?
+wait_for: {selector: app=db, phase: Pending, settle_seconds: 5}
+failure_category: storage
+accept_categories: [scheduling]
+must_mention: [data]
+root_cause_keywords: [[storageclass, storage class, fast-ssd-does-not-exist]]

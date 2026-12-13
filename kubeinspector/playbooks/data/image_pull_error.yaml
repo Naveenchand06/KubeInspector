@@ -1,0 +1,23 @@
+id: image_pull_error
+version: 2
+title: ImagePullBackOff / ErrImagePull
+failure_category: image_pull
+summary: The kubelet cannot pull the container image (ImagePullBackOff or ErrImagePull).
+symptoms:
+  - "waiting.reason in (ImagePullBackOff, ErrImagePull, InvalidImageName)"
+  - "Warning events 'Failed to pull image'"
+likely_causes:
+  - Typo in the image name, or the tag/digest does not exist in the registry
+  - Private registry needs imagePullSecrets that are missing or wrong
+  - Registry rate limiting, or network/DNS egress blocked from the node
+diagnostic_steps:
+  - tool: pods_get
+    action: Read containerStatuses[].state.waiting.message; it usually contains the registry's exact error (manifest unknown, 401, timeout).
+  - tool: resources_get
+    action: Confirm the exact image string on the owning Deployment and whether imagePullSecrets is set (reference only; never read the Secret).
+  - tool: events_list
+    action: Look for repeated 'Failed to pull image' events with the registry response.
+resolution_hints:
+  - "manifest unknown / not found: the tag does not exist; fix the tag or push the image."
+  - "401/403: missing or wrong imagePullSecrets, or expired registry credentials."
+  - "timeout / DNS errors: node egress problem, not an application bug."

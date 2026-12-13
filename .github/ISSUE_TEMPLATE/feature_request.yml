@@ -1,0 +1,16 @@
+name: Feature / playbook request
+description: A new capability, playbook or eval scenario
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: Problem, description: What failure or workflow should KubeInspector handle?}
+    validations: {required: true}
+  - type: textarea
+    id: proposal
+    attributes: {label: Proposal}
+  - type: dropdown
+    id: write
+    attributes:
+      label: Does this need write access to the cluster?
+      options: ["No", "Yes (needs an ADR and must stay opt-in + human-approved)"]

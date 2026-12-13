@@ -1,0 +1,23 @@
+id: probe_failures
+version: 2
+title: Liveness / readiness probe failures
+failure_category: probe_failure
+summary: Pod is Running but NotReady, or being restarted, because a probe fails.
+symptoms:
+  - "containerStatuses[].ready == false while Running"
+  - "Warning Unhealthy events 'Readiness probe failed' / 'Liveness probe failed'"
+likely_causes:
+  - The app takes longer to become ready than the probe timing allows
+  - The probe path or port is wrong, or the app doesn't serve it
+  - The app is really unhealthy (deadlock, dependency down)
+diagnostic_steps:
+  - tool: pods_get
+    action: Read ready flags and the probe spec (path, port, timings) on the container.
+  - tool: events_list
+    action: Unhealthy events include the HTTP status or timeout the probe got.
+  - tool: pods_log
+    action: Check for errors at the same time as the probe failures.
+resolution_hints:
+  - "Wrong path/port: propose fixing the probe in the Deployment spec (kubectl patch), do not apply it."
+  - "Timing: increase initialDelaySeconds/timeoutSeconds/failureThreshold or add a startupProbe."
+  - A really unhealthy app is an application bug, not a probe configuration issue.

@@ -1,0 +1,24 @@
+id: dns_resolution_failure
+version: 1
+title: DNS resolution failures
+failure_category: dns
+summary: Workloads can't resolve Service or external names (NXDOMAIN, timeouts to the cluster DNS).
+symptoms:
+  - "logs with 'no such host', 'Name or service not known', 'i/o timeout' to 10.96.0.10:53"
+likely_causes:
+  - CoreDNS pods are not running or are crashlooping
+  - The application uses a wrong name or namespace (svc.namespace.svc.cluster.local)
+  - A NetworkPolicy blocks egress to kube-dns on port 53
+  - Custom dnsPolicy/dnsConfig on the pod
+diagnostic_steps:
+  - tool: pods_list_in_namespace
+    action: In kube-system, list pods with labelSelector k8s-app=kube-dns and check they are Ready.
+  - tool: pods_log
+    action: Read CoreDNS logs for errors (e.g. upstream timeouts, loop detected).
+  - tool: resources_get
+    action: Confirm the name the app looks up exists (Service in the expected namespace).
+  - tool: resources_list
+    action: List NetworkPolicies (networking.k8s.io/v1) in the client namespace for egress rules that omit port 53.
+resolution_hints:
+  - "Wrong name: fix the hostname in the app's configuration."
+  - "Egress policy: allow UDP/TCP 53 to kube-dns (see network_policy_blocking)."

@@ -1,0 +1,25 @@
+id: pending_pod
+version: 2
+title: Pod stuck in Pending
+failure_category: scheduling
+summary: Pod stays Pending because the scheduler cannot place it on a node.
+symptoms:
+  - "status.phase == Pending with condition PodScheduled=False"
+  - "FailedScheduling events"
+likely_causes:
+  - Insufficient CPU/memory on every node to satisfy the requests
+  - No node matches nodeSelector, affinity, or taints/tolerations
+  - A PersistentVolumeClaim the pod needs is not Bound
+  - The pod would exceed a namespace ResourceQuota
+diagnostic_steps:
+  - tool: pods_get
+    action: Read status.conditions PodScheduled message; it states the scheduling failure.
+  - tool: events_list
+    action: FailedScheduling events list per-node reasons (Insufficient cpu, untolerated taint, affinity mismatch).
+  - tool: nodes_top
+    action: Compare node capacity and usage with the pod's requests.
+  - tool: resources_get
+    action: If the pod mounts a PVC, check the claim's status.phase (then see pvc_pending).
+resolution_hints:
+  - "Insufficient resources: lower requests, add capacity, or scale down other workloads."
+  - "Affinity/taint mismatch: fix nodeSelector/tolerations or the node labels/taints."

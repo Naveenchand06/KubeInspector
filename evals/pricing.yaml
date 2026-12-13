@@ -1,0 +1,9 @@
+# USD per 1M tokens, for the eval report's *estimate* only. Check your
+# provider's current price list; models not listed show "n/a".
+# Self-hosted (openai-compatible) models are reported as 0 (you pay for the GPU instead).
+gemini-3.5-flash: {input: 0.30, output: 2.50}
+gemini-2.5-flash: {input: 0.30, output: 2.50}
+gemini-2.5-pro: {input: 1.25, output: 10.00}
+claude-sonnet-5-5: {input: 3.00, output: 15.00}
+claude-haiku-5-5: {input: 1.00, output: 5.00}
+heuristic-baseline: {input: 0.0, output: 0.0}

@@ -1,0 +1,24 @@
+id: node_not_ready
+version: 2
+title: Node NotReady or under pressure
+failure_category: node_issue
+summary: A node is NotReady or under Disk/Memory/PID pressure, affecting its pods.
+symptoms:
+  - "Node condition Ready=False/Unknown, or *Pressure=True"
+  - "pods Evicted or stuck Terminating on one node"
+likely_causes:
+  - The kubelet is down or can't reach the API server
+  - DiskPressure, MemoryPressure or PIDPressure
+  - Network partition between the node and the control plane
+diagnostic_steps:
+  - tool: resources_get
+    action: Read the Node's status.conditions and their messages.
+  - tool: nodes_stats_summary
+    action: Check the node's real resource use.
+  - tool: nodes_log
+    action: Read kubelet logs (query=kubelet) for the reason.
+  - tool: pods_list
+    action: Use fieldSelector spec.nodeName=<node> to see the affected workloads.
+resolution_hints:
+  - "Pressure: free disk/memory or move workloads away (propose cordon/drain, never run it)."
+  - Kubelet or network problems usually need node-level (infrastructure) work.

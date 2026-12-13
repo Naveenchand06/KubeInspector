@@ -1,0 +1,8 @@
+id: networkpolicy-deny
+description: Default-deny ingress NetworkPolicy blocks frontend -> backend; both pods healthy.
+namespace: eval-netpol
+prompt: The frontend in eval-netpol can't reach the backend service. Why?
+wait_for: {selector: app=frontend, ready: true, settle_seconds: 15}
+failure_category: network_policy
+must_mention: [default-deny-ingress]
+root_cause_keywords: [[networkpolicy, network policy], [deny, ingress]]

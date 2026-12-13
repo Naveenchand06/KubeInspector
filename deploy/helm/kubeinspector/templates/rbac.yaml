@@ -1,0 +1,84 @@
+{{- if .Values.rbac.create }}
+{{- if and .Values.rbac.write (ne .Values.toolPolicy "read-write") }}
+{{- fail "rbac.write=true requires toolPolicy=read-write (use values-write.yaml)" }}
+{{- end }}
+{{- if empty .Values.rbac.namespaces }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "kubeinspector.fullname" . }}-read
+  labels: {{- include "kubeinspector.labels" . | nindent 4 }}
+rules:
+{{- include "kubeinspector.readRules" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "kubeinspector.fullname" . }}-read
+  labels: {{- include "kubeinspector.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "kubeinspector.fullname" . }}-read
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "kubeinspector.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- if .Values.rbac.write }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "kubeinspector.fullname" . }}-write
+  labels: {{- include "kubeinspector.labels" . | nindent 4 }}
+  annotations:
+    kubeinspector.io/warning: "write access; every use requires human approval in KubeInspector"
+rules:
+{{- include "kubeinspector.writeRules" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "kubeinspector.fullname" . }}-write
+  labels: {{- include "kubeinspector.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "kubeinspector.fullname" . }}-write
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "kubeinspector.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
+{{- else }}
+{{- range $ns := .Values.rbac.namespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "kubeinspector.fullname" $ }}-read
+  namespace: {{ $ns }}
+  labels: {{- include "kubeinspector.labels" $ | nindent 4 }}
+rules:
+{{- include "kubeinspector.readRules" $ | nindent 2 }}
+{{- if $.Values.rbac.write }}
+{{- include "kubeinspector.writeRules" $ | nindent 2 }}
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "kubeinspector.fullname" $ }}-read
+  namespace: {{ $ns }}
+  labels: {{- include "kubeinspector.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "kubeinspector.fullname" $ }}-read
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "kubeinspector.serviceAccountName" $ }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}
+{{- end }}
+{{- end }}

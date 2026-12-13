@@ -1,0 +1,7 @@
+# OPT-IN write profile. Read docs/adr/0002-propose-only-remediation.md first.
+# Write tools (scale, create/update, exec) become visible to the agent, but every
+# call pauses for human approval and KubeInspector never runs it on its own.
+# The UI shows a red "READ-WRITE" banner and every request is audit-logged.
+toolPolicy: read-write
+rbac:
+  write: true

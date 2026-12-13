@@ -1,0 +1,24 @@
+id: network_policy_blocking
+version: 1
+title: NetworkPolicy blocking traffic
+failure_category: network_policy
+summary: Pods are healthy but connections between them time out because a NetworkPolicy denies the traffic.
+symptoms:
+  - "client logs show connection timeouts (not refused) to a healthy Service with endpoints"
+  - "a default-deny NetworkPolicy exists in the namespace"
+likely_causes:
+  - A default-deny ingress policy with no allow rule for the client
+  - The allow rule's podSelector/namespaceSelector doesn't match the client's labels
+  - An egress policy on the client side that doesn't allow the destination or DNS
+diagnostic_steps:
+  - tool: resources_list
+    action: List NetworkPolicies (networking.k8s.io/v1) in the server and client namespaces.
+  - tool: resources_get
+    action: Read each policy's podSelector, policyTypes and ingress/egress rules.
+  - tool: pods_get
+    action: Compare the client pod's labels (and its namespace labels) with the policy's from/to selectors.
+  - tool: resources_list
+    action: Confirm the Service has ready endpoints, so routing is not the problem (see service_no_endpoints).
+resolution_hints:
+  - Add or fix an allow rule whose selectors match the client.
+  - Remember NetworkPolicies are additive allow-lists once a pod is selected by any policy.
