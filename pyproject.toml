@@ -1,6 +1,6 @@
 [project]
 name = "kubeinspector"
-version = "2.0.3"
+version = "2.0.4"
 description = "Secure, model-agnostic, read-only-by-default Kubernetes diagnosis agent"
 readme = "README.md"
 license = { text = "Apache-2.0" }
