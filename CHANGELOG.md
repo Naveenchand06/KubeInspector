@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.0...kubeinspector-v2.0.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* pin Helm chart version in install docs so release artifacts publish ([d3ebd22](https://github.com/Naveenchand06/KubeInspector/commit/d3ebd22e5163b480cd2acb7dc5d48d26d7750413))
+* remove release-as pin so patch releases can publish artifacts ([adf8069](https://github.com/Naveenchand06/KubeInspector/commit/adf8069b52cfaa42f61eb77fb406f2fcf43ddbeb))
+
 ## [2.0.0](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v0.1.0...kubeinspector-v2.0.0) (2026-12-18)
 
 
