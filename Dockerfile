@@ -3,11 +3,14 @@
 # Supply-chain notes (docs/design-v2.md, finding 8):
 # * Every base image is pinned by multi-arch index digest (Renovate/Dependabot bump them).
 # * Python deps come from uv.lock (--frozen): exact versions + hashes.
-# * kubernetes-mcp-server is a pinned release binary verified by sha256. v0.1 used the
-#   PyPI wrapper, which downloads an unpinned binary from GitHub *at runtime*: that
-#   breaks under readOnlyRootFilesystem and bypasses image scanning/signing.
+# * kubernetes-mcp-server is built from a pinned upstream commit, with a patched Go
+#   toolchain and golang.org/x/net: the v0.2.0 release binary has known HIGH CVEs in both.
+#   Go back to the sha256-verified release binary once upstream ships a patched one.
+#   (v0.1 used the PyPI wrapper, which downloads an unpinned binary at runtime.)
+# * The runtime stage installs Debian security updates, because the official base image
+#   lags behind them, and has no pip/setuptools/wheel.
 
-ARG PYTHON_IMAGE=python:3.11-slim-bookworm@sha256:721dc13fd1be0a771e54b72097634291d628d0007dee9da777e2ce676a9c998f
+ARG PYTHON_IMAGE=python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
 
 # ---------------------------------------------------------------- deps/build --
 FROM ${PYTHON_IMAGE} AS builder
@@ -22,26 +25,24 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable --extra all
 
 # ------------------------------------------------- kubernetes-mcp-server binary --
-FROM ${PYTHON_IMAGE} AS mcp
-ARG TARGETARCH
+# Runs on the build machine and cross-compiles, so arm64 needs no emulation here.
+FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS mcp
+ARG TARGETOS TARGETARCH
 ARG MCP_VERSION=0.2.0
-ARG MCP_SHA256_AMD64=cac9b4475bc94d2ba40041b9c1fc828459ad8bbc77c8b1d3804f4ed6a3ef2e61
-ARG MCP_SHA256_ARM64=72b1c54c4781d291451daac7bde86b1aa3a1a6754563f4e0531e875c593f3705
-RUN python - <<'EOF'
-import hashlib, os, urllib.request
-arch = os.environ["TARGETARCH"]
-expected = {"amd64": os.environ["MCP_SHA256_AMD64"], "arm64": os.environ["MCP_SHA256_ARM64"]}[arch]
-url = (f"https://github.com/containers/kubernetes-mcp-server/releases/download/"
-       f"v{os.environ['MCP_VERSION']}/kubernetes-mcp-server-linux-{arch}")
-data = urllib.request.urlopen(url, timeout=120).read()
-actual = hashlib.sha256(data).hexdigest()
-if actual != expected:
-    raise SystemExit(f"sha256 mismatch for {url}: {actual} != {expected}")
-os.makedirs("/out", exist_ok=True)
-with open("/out/kubernetes-mcp-server", "wb") as fh:
-    fh.write(data)
-os.chmod("/out/kubernetes-mcp-server", 0o755)
-EOF
+ARG MCP_COMMIT=9d0816dbade31431162922a6513c78d78791b559
+ARG XNET_VERSION=0.64.0
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local
+WORKDIR /src
+# Fetching by commit hash: git verifies the content, and a moved tag has no effect.
+RUN git init -q . \
+ && git fetch -q --depth 1 https://github.com/containers/kubernetes-mcp-server.git "$MCP_COMMIT" \
+ && git checkout -q FETCH_HEAD
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    go get "golang.org/x/net@v${XNET_VERSION}" \
+ && pkg="$(go list -m)/pkg/version" \
+ && GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath \
+      -ldflags "-s -w -X '$pkg.CommitHash=$MCP_COMMIT' -X '$pkg.Version=v$MCP_VERSION' -X '$pkg.BinaryName=kubernetes-mcp-server'" \
+      -o /out/kubernetes-mcp-server ./cmd/kubernetes-mcp-server
 
 # --------------------------------------------------------------------- runtime --
 FROM ${PYTHON_IMAGE}
@@ -49,6 +50,11 @@ LABEL org.opencontainers.image.title="KubeInspector" \
       org.opencontainers.image.description="Secure, read-only-by-default Kubernetes diagnosis agent" \
       org.opencontainers.image.source="https://github.com/Naveenchand06/KubeInspector" \
       org.opencontainers.image.licenses="Apache-2.0"
+
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y --root-user-action=ignore setuptools wheel packaging pip
 
 # Fixed numeric UID/GID so Kubernetes can verify runAsNonRoot.
 RUN groupadd --system --gid 10001 app \

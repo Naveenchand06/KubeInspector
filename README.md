@@ -56,7 +56,7 @@ flowchart LR
 | **Prompt injection** | Untrusted-data envelope with a per-run nonce, forged-tag neutralisation, injection heuristics → `security_notes` |
 | **API** | Optional bearer token (constant-time), token-bucket rate limit, body/prompt size limits, concurrency cap, explicit CORS, strict CSP, no `str(exc)` leakage |
 | **Frontend** | No CDNs; vendored, integrity-checked DOMPurify + marked; `textContent` everywhere except one sanitised Markdown sink |
-| **Container / pod** | Non-root UID 10001, read-only root FS, drop ALL caps, seccomp RuntimeDefault, NetworkPolicy, pinned + sha256-verified MCP binary |
+| **Container / pod** | Non-root UID 10001, read-only root FS, drop ALL caps, seccomp RuntimeDefault, NetworkPolicy, MCP server built from a pinned commit |
 | **Supply chain** | `uv.lock --frozen`, digest-pinned bases, multi-arch image signed with cosign (keyless), SPDX SBOM attestation, Trivy gate, signed Helm OCI chart |
 
 **Writes are opt-in and human-approved.** `TOOL_POLICY=read-write` (plus `rbac.write=true` in Helm)
