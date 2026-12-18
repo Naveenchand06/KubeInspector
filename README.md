@@ -1,4 +1,9 @@
-# KubeInspector
+<p align="center"><img src="assets/logo.svg" width="96" alt="KubeInspector logo"></p>
+
+<h1 align="center">KubeInspector</h1>
+
+<p align="center">Find out why your pod is broken.</p>
+
 
 **Ask "why is checkout crashing?" and get a root cause, evidence and a fix, from an agent that can't break your cluster.**
 
