@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.3](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.2...kubeinspector-v2.0.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* patch HIGH and CRITICAL CVEs in the container image ([16bda0b](https://github.com/Naveenchand06/KubeInspector/commit/16bda0be110186698bd61797110c260efefd80b4))
+* patch image CVEs and redesign website ([d00872b](https://github.com/Naveenchand06/KubeInspector/commit/d00872b62c6a6c7dd3b7c5a478db5d04f9f2ef1c))
+
+
+### Documentation
+
+* add logo to README ([9cd0db7](https://github.com/Naveenchand06/KubeInspector/commit/9cd0db746b43bc6f106de2cac96dbcdc83fc7465))
+* redesign website ([ee627e0](https://github.com/Naveenchand06/KubeInspector/commit/ee627e07fc5a44f868bf20ce142cd0f49ec9dcc0))
+
 ## [2.0.2](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.1...kubeinspector-v2.0.2) (2026-12-18)
 
 
