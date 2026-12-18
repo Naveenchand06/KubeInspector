@@ -15,7 +15,6 @@
           "jsonpath": "$.appVersion"
         }
       ],
-      "release-as": "2.0.0",
       "changelog-path": "CHANGELOG.md"
     }
   }
