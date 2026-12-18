@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: write, packages: write, id-token: write}   # id-token: cosign keyless
     env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/kubeinspector
+      IMAGE: ghcr.io/naveenchand06/kubeinspector
       VERSION: ${{ needs.release-please.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -68,9 +68,9 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
           helm package deploy/helm/kubeinspector --version "$VERSION" --app-version "$VERSION"
-          out=$(helm push "kubeinspector-$VERSION.tgz" "oci://ghcr.io/${{ github.repository_owner }}/charts" 2>&1); echo "$out"
+          out=$(helm push "kubeinspector-$VERSION.tgz" "oci://ghcr.io/naveenchand06/charts" 2>&1); echo "$out"
           digest=$(echo "$out" | awk '/Digest:/ {print $2}')
-          cosign sign --yes "ghcr.io/${{ github.repository_owner }}/charts/kubeinspector@$digest"
+          cosign sign --yes "ghcr.io/naveenchand06/charts/kubeinspector@$digest"
       - name: Attach SBOM to the GitHub release
         env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release upload "v$VERSION" sbom.spdx.json --clobber
+        run: gh release upload "kubeinspector-v$VERSION" sbom.spdx.json --clobber

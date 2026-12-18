@@ -1,22 +1,26 @@
-# kubeinspector.naveenops.com
+# Website
 
-Static project site: what KubeInspector is, an install configurator, and every config option.
-It uses the same design system as learn.naveenops.com: `tokens.css` is copied verbatim from
-`naveenops-notes/src/styles/tokens.css`, and the primitives in `styles.css` from its `global.css`.
+The page at <https://kubeinspector.naveenops.com>. Vue 3, Tailwind CSS and Vite, the same setup as llmcap and llmseal. The build prerenders the page, so it can be read without JavaScript.
 
-* Plain HTML + CSS + one small JS file. No framework, no build step, no CDN, no tracking.
-* Strict CSP (see `vercel.json`): no inline scripts or styles; the configurator builds its DOM with `textContent`.
-* Fonts are self-hosted (SIL OFL, see `fonts/LICENSE.md`).
-
-## Preview locally
-```bash
-python3 -m http.server -d site 8000   # http://localhost:8000
+```sh
+npm install
+npm run dev
+npm run build    # writes dist/
 ```
 
-## Deploy (Vercel)
-New project → import the repo → **Root Directory: `site`**, Framework preset: *Other*, no build command.
-Add the domain `kubeinspector.naveenops.com` (CNAME `cname.vercel-dns.com`).
+## Version
 
-## Keep in sync
-When config options, eval results or install steps change, update `index.html` (the options table and the eval table)
-and `app.js` (the configurator).
+`VERSION` in `src/data.js`. release-please raises it with each release (`extra-files` in `release-please-config.json`), so nothing has to be edited by hand.
+
+## Deploy on Vercel
+
+1. Import the repository and set **Root Directory** to `site`. `vercel.json` has the rest.
+2. The domain is `kubeinspector.naveenops.com`.
+
+## Editing
+
+- Demo cases, test results and links: `src/data.js`. The cases are recorded from `evals/results/deepseek-flash.json`.
+- Install commands: `src/install.js`.
+- Settings: `src/options.json`. Update it together with `kubeinspector/config.py`.
+- Everything else: `src/App.vue`.
+- `vercel.json` sets a strict Content-Security-Policy. Inline scripts, `style` attributes and external files are blocked.

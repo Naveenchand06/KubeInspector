@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: ghcr.io/naveenchand06/charts
     chart: kubeinspector
-    targetRevision: 2.0.0
+    targetRevision: 2.0.2  # x-release-please-version
     helm:
       releaseName: kubeinspector
       valuesObject:

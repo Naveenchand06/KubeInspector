@@ -1,0 +1,50 @@
+[
+ {"name": "LLM", "rows": [
+  {"name": "LLM_PROVIDER", "value": "gemini", "sometimes": false, "text": "Which LLM backend to use: gemini, anthropic, openai or openai-compatible."},
+  {"name": "LLM_MODEL", "value": "provider default", "sometimes": true, "text": "Model id. Needed for openai and openai-compatible; gemini and anthropic have defaults."},
+  {"name": "LLM_BASE_URL", "value": "unset", "sometimes": true, "text": "Needed for openai-compatible: the endpoint, e.g. https://api.deepseek.com or http://vllm:8000/v1."},
+  {"name": "LLM_API_KEY", "value": "unset", "sometimes": true, "text": "Key for an openai-compatible endpoint; can also override the provider's own key variable."},
+  {"name": "GOOGLE_API_KEY", "value": "unset", "sometimes": true, "text": "Needed when the provider is gemini."},
+  {"name": "ANTHROPIC_API_KEY", "value": "unset", "sometimes": true, "text": "Needed when the provider is anthropic (install the anthropic extra)."},
+  {"name": "OPENAI_API_KEY", "value": "unset", "sometimes": true, "text": "Needed when the provider is openai (install the openai extra)."},
+  {"name": "LLM_MAX_OUTPUT_TOKENS", "value": "4096", "sometimes": false, "text": "Caps each model response, to control cost."}
+ ]},
+ {"name": "Cluster access", "rows": [
+  {"name": "TOOL_POLICY", "value": "read-only", "sometimes": false, "text": "read-write adds scale, create/update and exec, each paused for human approval. Delete is never available."},
+  {"name": "KUBECONFIG", "value": "~/.kube/config", "sometimes": false, "text": "Which cluster to use locally. In a pod it uses its ServiceAccount instead."},
+  {"name": "MCP_K8S_TRANSPORT", "value": "stdio", "sometimes": false, "text": "stdio starts the MCP server as a local process; sse or http connect to a remote one."},
+  {"name": "MCP_K8S_COMMAND", "value": "kubernetes-mcp-server", "sometimes": false, "text": "Path to the MCP server binary if it isn't on PATH (the Docker image sets it)."},
+  {"name": "MCP_K8S_ARGS", "value": "unset", "sometimes": false, "text": "Extra arguments for the MCP binary. A generated read-only --config is always added."},
+  {"name": "MCP_K8S_SERVER_URL", "value": "unset", "sometimes": true, "text": "Needed for sse or http transport: the URL of the remote MCP server."},
+  {"name": "MCP_K8S_EXTRA_ENV", "value": "unset", "sometimes": false, "text": "Comma-separated variable names to pass to the MCP process, e.g. AWS_PROFILE for EKS login. Nothing else is passed."},
+  {"name": "MCP_TOOL_TIMEOUT_SECONDS", "value": "20", "sometimes": false, "text": "Stops one slow cluster call from hanging the whole investigation."}
+ ]},
+ {"name": "Budgets (per question)", "rows": [
+  {"name": "MAX_TOOL_CALLS", "value": "15", "sometimes": false, "text": "Stops the agent looping on tool calls."},
+  {"name": "MAX_LLM_CALLS", "value": "25", "sometimes": false, "text": "Caps model round trips, to control cost."},
+  {"name": "MAX_TOTAL_TOKENS", "value": "200000", "sometimes": false, "text": "Hard token ceiling per question."},
+  {"name": "INVESTIGATION_TIMEOUT_SECONDS", "value": "120", "sometimes": false, "text": "Wall-clock limit per question."},
+  {"name": "MAX_TOOL_OUTPUT_CHARS", "value": "20000", "sometimes": false, "text": "Cuts huge logs or YAML before they reach the LLM."},
+  {"name": "MAX_CONCURRENT_INVESTIGATIONS", "value": "4", "sometimes": false, "text": "How many questions run at once, server-wide (memory and spend)."}
+ ]},
+ {"name": "API security", "rows": [
+  {"name": "API_AUTH_TOKEN", "value": "unset", "sometimes": false, "text": "Bearer token for /api/* and /metrics. Strongly recommended whenever the UI is reachable by others."},
+  {"name": "RATE_LIMIT_PER_MINUTE", "value": "10", "sometimes": false, "text": "Requests per client per minute; 0 turns it off."},
+  {"name": "MAX_REQUEST_BYTES", "value": "8192", "sometimes": false, "text": "Rejects oversized request bodies."},
+  {"name": "MAX_PROMPT_CHARS", "value": "2000", "sometimes": false, "text": "Limits question length (cost and abuse)."},
+  {"name": "CORS_ALLOWED_ORIGINS", "value": "unset", "sometimes": false, "text": "Comma-separated origins allowed to call the API from a browser. \"*\" is refused."},
+  {"name": "TRUST_FORWARDED_FOR", "value": "false", "sometimes": false, "text": "Use X-Forwarded-For for the client IP. Only behind a trusted proxy or ingress."}
+ ]},
+ {"name": "Public demo", "rows": [
+  {"name": "DEMO_MODE", "value": "false", "sometimes": false, "text": "Public demo mode: forces read-only, shows preset questions, hides the API docs."},
+  {"name": "DEMO_DAILY_TOKEN_BUDGET", "value": "2000000", "sometimes": false, "text": "Daily token spend cap while demo mode is on."}
+ ]},
+ {"name": "Observability", "rows": [
+  {"name": "LOG_LEVEL", "value": "INFO", "sometimes": false, "text": "DEBUG, INFO, WARNING or ERROR."},
+  {"name": "LOG_FORMAT", "value": "json", "sometimes": false, "text": "json for log pipelines, text for reading locally."},
+  {"name": "METRICS_ENABLED", "value": "true", "sometimes": false, "text": "Serves Prometheus metrics at /metrics."},
+  {"name": "OTEL_ENABLED", "value": "false", "sometimes": false, "text": "Sends OpenTelemetry traces (install the otlp extra). Prompt text is never put in spans."},
+  {"name": "OTEL_SERVICE_NAME", "value": "kubeinspector", "sometimes": false, "text": "Service name shown in your tracing backend."},
+  {"name": "OTEL_EXPORTER_OTLP_ENDPOINT", "value": "unset", "sometimes": false, "text": "OTLP collector URL when tracing is on."}
+ ]}
+]

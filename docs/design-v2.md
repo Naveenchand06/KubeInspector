@@ -27,7 +27,7 @@ Browser ──POST /api/investigate──▶ FastAPI ──▶ ADK Workflow
 | 5 | High | **Prompt injection**: tool output went to the model as-is, so log lines could carry instructions. | Nonce-tagged untrusted-data envelope, injection heuristics, security notes, eval scenario `injection-in-logs` (ADR-0004) |
 | 6 | High | **Credential leak to subprocess**: `os.environ.copy()` handed `GOOGLE_API_KEY` etc. to the MCP server. | `build_mcp_env` minimal allowlisted env |
 | 7 | High | **No authN, rate limiting or request limits** on an endpoint that spends LLM money and reads the cluster. | Bearer token (constant-time), token-bucket rate limit, body/prompt limits, concurrency semaphore, daily token ledger |
-| 8 | Medium | **Supply chain**: `uvx kubernetes-mcp-server` downloads an unpinned binary from GitHub *at runtime*; CDN scripts without SRI; flaticon hotlink. | Pinned binary + sha256 in Dockerfile; vendored, integrity-checked JS; no third-party origins |
+| 8 | Medium | **Supply chain**: `uvx kubernetes-mcp-server` downloads an unpinned binary from GitHub *at runtime*; CDN scripts without SRI; flaticon hotlink. | MCP server built from a pinned commit in the Dockerfile; vendored, integrity-checked JS; no third-party origins |
 | 9 | Medium | **Unbounded loops/cost**: no tool, LLM-call, token or wall-clock budgets. | `Budgets` + `GuardrailPlugin` + `RunConfig.max_llm_calls` + `asyncio.timeout` |
 | 10 | Medium | **Error detail leakage**: `str(exc)` streamed to the browser. | Generic error codes; details only in server logs |
 | 11 | Medium | **Telemetry leakage**: ADK captures prompt/response content in spans by default. | `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` by default |
