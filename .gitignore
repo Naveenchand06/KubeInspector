@@ -37,3 +37,7 @@ Thumbs.db
 # Personal notes (not part of the project)
 WORKING.md
 dummy.env
+
+# Website build
+node_modules/
+site/.ssr/

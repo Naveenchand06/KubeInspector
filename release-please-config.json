@@ -13,6 +13,22 @@
           "type": "yaml",
           "path": "deploy/helm/kubeinspector/Chart.yaml",
           "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "site/src/data.js"
+        },
+        {
+          "type": "generic",
+          "path": "deploy/gitops/kubeinspector-application.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "deploy/gitops/README.md"
+        },
+        {
+          "type": "generic",
+          "path": "README.md"
         }
       ],
       "changelog-path": "CHANGELOG.md"

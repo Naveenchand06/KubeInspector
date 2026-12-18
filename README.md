@@ -80,7 +80,7 @@ With Docker (MCP binary bundled, your kubeconfig mounted read-only):
 
 ```bash
 docker build -t kubeinspector:dev .
-docker run --rm -p 8080:8080 --read-only --tmpfs /tmp --cap-drop ALL \
+docker run --rm -p 8080:8080 --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp --cap-drop ALL \
   -e GOOGLE_API_KEY -v ~/.kube/config:/home/app/.kube/config:ro \
   -e KUBECONFIG=/home/app/.kube/config kubeinspector:dev
 ```
@@ -124,6 +124,7 @@ claude mcp add kubeinspector -- uv --directory /path/to/KubeInspector run kubein
 
 ## Deploy to Kubernetes (Helm)
 
+<!-- x-release-please-start-version -->
 ```bash
 kubectl create ns kubeinspector
 kubectl -n kubeinspector create secret generic kubeinspector-llm --from-literal=GOOGLE_API_KEY=...
@@ -134,6 +135,7 @@ helm install kubeinspector oci://ghcr.io/naveenchand06/charts/kubeinspector --ve
   --set llm.existingSecret=kubeinspector-llm --set api.authSecret=kubeinspector-api-token
 kubectl -n kubeinspector port-forward svc/kubeinspector 8080:8080
 ```
+<!-- x-release-please-end -->
 
 Profiles: `values.yaml` (read-only, default), `values-write.yaml` (opt-in writes with approval) and
 `values-demo.yaml` (public sandbox). Set `rbac.namespaces` for namespace-scoped Roles, and
