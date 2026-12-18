@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.1...kubeinspector-v2.0.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* pin Helm chart 2.0.2 so release artifacts publish with fixed Trivy action ([3985980](https://github.com/Naveenchand06/KubeInspector/commit/3985980c41a83f32c1305f7ca196921c77cd1c37))
+
 ## [2.0.1](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.0...kubeinspector-v2.0.1) (2026-12-18)
 
 
