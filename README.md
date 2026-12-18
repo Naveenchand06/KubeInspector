@@ -130,7 +130,7 @@ kubectl -n kubeinspector create secret generic kubeinspector-llm --from-literal=
 kubectl -n kubeinspector create secret generic kubeinspector-api-token \
   --from-literal=API_AUTH_TOKEN="$(openssl rand -hex 32)"
 
-helm install kubeinspector oci://ghcr.io/naveenchand06/charts/kubeinspector -n kubeinspector \
+helm install kubeinspector oci://ghcr.io/naveenchand06/charts/kubeinspector --version 2.0.1 -n kubeinspector \
   --set llm.existingSecret=kubeinspector-llm --set api.authSecret=kubeinspector-api-token
 kubectl -n kubeinspector port-forward svc/kubeinspector 8080:8080
 ```
