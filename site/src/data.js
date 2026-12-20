@@ -1,7 +1,7 @@
 export const REPO = 'https://github.com/Naveenchand06/KubeInspector'
 export const PORTFOLIO = 'https://naveenops.com'
 // The release that the install commands name. release-please raises it.
-export const VERSION = '2.0.3' // x-release-please-version
+export const VERSION = '2.1.0' // x-release-please-version
 export const RELEASE = `${REPO}/releases/tag/kubeinspector-v${VERSION}`
 
 // Text is a list of parts. `hostile` marks injected text, `masked` a redaction.
