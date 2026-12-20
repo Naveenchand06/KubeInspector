@@ -9,7 +9,7 @@
 2. Verify the image signature before you pin its digest:
    <!-- x-release-please-start-version -->
    ```bash
-   cosign verify ghcr.io/naveenchand06/kubeinspector:2.0.3 \
+   cosign verify ghcr.io/naveenchand06/kubeinspector:2.1.0 \
      --certificate-identity-regexp 'https://github.com/Naveenchand06/KubeInspector/.github/workflows/release.yml@.*' \
      --certificate-oidc-issuer https://token.actions.githubusercontent.com
    ```

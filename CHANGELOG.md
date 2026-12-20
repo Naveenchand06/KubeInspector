@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.3...kubeinspector-v2.1.0) (2026-12-20)
+
+
+### Features
+
+* **site:** add Vercel Web Analytics ([69d6aa3](https://github.com/Naveenchand06/KubeInspector/commit/69d6aa332ca7e153ef91dbc0c33f88904d38a728))
+
+
+### Documentation
+
+* add MIT license ([dc664eb](https://github.com/Naveenchand06/KubeInspector/commit/dc664ebad356d7f716e2ff265e75f48736a8d087))
+
 ## [2.0.3](https://github.com/Naveenchand06/KubeInspector/compare/kubeinspector-v2.0.2...kubeinspector-v2.0.3) (2026-12-18)
 
 
