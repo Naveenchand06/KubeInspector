@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # ------------------------------------------------- kubernetes-mcp-server binary --
 # Runs on the build machine and cross-compiles, so arm64 needs no emulation here.
-FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS mcp
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS mcp
 ARG TARGETOS TARGETARCH
 ARG MCP_VERSION=0.2.0
 ARG MCP_COMMIT=9d0816dbade31431162922a6513c78d78791b559
